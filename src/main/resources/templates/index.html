@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demo JWT Spring Boot</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f6f7fb;
+            color: #20242d;
+            font-family: Arial, sans-serif;
+        }
+
+        header {
+            background: #20242d;
+            color: white;
+            padding: 20px 32px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        header p {
+            margin: 8px 0 0;
+            color: #ccd3df;
+        }
+
+        main {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            padding: 24px 32px;
+        }
+
+        section {
+            background: white;
+            border: 1px solid #dde2ea;
+            border-radius: 8px;
+            padding: 18px;
+        }
+
+        h2 {
+            margin: 0 0 14px;
+            font-size: 18px;
+        }
+
+        label {
+            display: block;
+            margin-top: 12px;
+            color: #4c5564;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            margin-top: 6px;
+            border: 1px solid #c9d1de;
+            border-radius: 6px;
+            padding: 10px;
+            font: inherit;
+        }
+
+        textarea {
+            min-height: 96px;
+            resize: vertical;
+            font-family: Consolas, monospace;
+            font-size: 13px;
+        }
+
+        button {
+            min-height: 40px;
+            border: 0;
+            border-radius: 6px;
+            background: #2364aa;
+            color: white;
+            cursor: pointer;
+            font-weight: 700;
+            padding: 10px 14px;
+        }
+
+        button.secondary {
+            background: #5d6b7a;
+        }
+
+        button.danger {
+            background: #b42318;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .wide {
+            grid-column: 1 / -1;
+        }
+
+        .token-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        pre {
+            min-height: 160px;
+            overflow: auto;
+            margin: 0;
+            border-radius: 6px;
+            background: #111827;
+            color: #e5e7eb;
+            padding: 14px;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        @media (max-width: 800px) {
+            main,
+            .token-grid {
+                grid-template-columns: 1fr;
+                padding: 16px;
+            }
+
+            .wide {
+                grid-column: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+<header>
+    <h1>Demo JWT Access Token & Refresh Token</h1>
+    <p>Spring Boot 3, Spring Security 6, JPA, H2, Lombok, jjwt</p>
+</header>
+
+<main>
+    <section>
+        <h2>Register</h2>
+        <label for="registerFullName">Full name</label>
+        <input id="registerFullName" value="Nguyen User">
+
+        <label for="registerEmail">Email</label>
+        <input id="registerEmail" value="user@example.com">
+
+        <label for="registerPassword">Password</label>
+        <input id="registerPassword" type="password" value="123456">
+
+        <label for="registerRole">Role</label>
+        <select id="registerRole">
+            <option value="USER">USER</option>
+            <option value="ADMIN">ADMIN</option>
+        </select>
+
+        <div class="actions">
+            <button onclick="registerAccount()">Register</button>
+        </div>
+    </section>
+
+    <section>
+        <h2>Login</h2>
+        <label for="loginEmail">Email</label>
+        <input id="loginEmail" value="user@example.com">
+
+        <label for="loginPassword">Password</label>
+        <input id="loginPassword" type="password" value="123456">
+
+        <div class="actions">
+            <button onclick="login()">Login</button>
+            <button class="secondary" onclick="refreshAccessToken()">Refresh token</button>
+            <button class="danger" onclick="logout()">Logout</button>
+        </div>
+    </section>
+
+    <section class="wide">
+        <h2>Tokens</h2>
+        <div class="token-grid">
+            <div>
+                <label for="accessToken">Access token</label>
+                <textarea id="accessToken"></textarea>
+            </div>
+            <div>
+                <label for="refreshToken">Refresh token</label>
+                <textarea id="refreshToken"></textarea>
+            </div>
+        </div>
+        <div class="actions">
+            <button onclick="getCurrentUser()">GET /api/users/me</button>
+            <button onclick="getAdminDashboard()">GET /api/admin/dashboard</button>
+            <button class="secondary" onclick="clearTokens()">Clear tokens</button>
+        </div>
+    </section>
+
+    <section class="wide">
+        <h2>Response</h2>
+        <pre id="responseBox">{}</pre>
+    </section>
+</main>
+
+<script>
+    const accessTokenInput = document.getElementById('accessToken');
+    const refreshTokenInput = document.getElementById('refreshToken');
+    const responseBox = document.getElementById('responseBox');
+
+    accessTokenInput.value = localStorage.getItem('accessToken') || '';
+    refreshTokenInput.value = localStorage.getItem('refreshToken') || '';
+
+    async function registerAccount() {
+        await sendRequest('/api/auth/register', 'POST', {
+            fullName: document.getElementById('registerFullName').value,
+            email: document.getElementById('registerEmail').value,
+            password: document.getElementById('registerPassword').value,
+            role: document.getElementById('registerRole').value
+        });
+    }
+
+    async function login() {
+        const data = await sendRequest('/api/auth/login', 'POST', {
+            email: document.getElementById('loginEmail').value,
+            password: document.getElementById('loginPassword').value
+        });
+        saveTokens(data);
+    }
+
+    async function refreshAccessToken() {
+        const data = await sendRequest('/api/auth/refresh-token', 'POST', {
+            refreshToken: refreshTokenInput.value
+        });
+        saveTokens(data);
+    }
+
+    async function logout() {
+        await sendRequest('/api/auth/logout', 'POST', {
+            refreshToken: refreshTokenInput.value
+        });
+        clearTokens();
+    }
+
+    async function getCurrentUser() {
+        await sendRequest('/api/users/me', 'GET', null, true);
+    }
+
+    async function getAdminDashboard() {
+        await sendRequest('/api/admin/dashboard', 'GET', null, true);
+    }
+
+    async function sendRequest(url, method, body, useAccessToken = false) {
+        const headers = {'Content-Type': 'application/json'};
+
+        if (useAccessToken) {
+            headers.Authorization = 'Bearer ' + accessTokenInput.value;
+        }
+
+        const response = await fetch(url, {
+            method,
+            headers,
+            body: body ? JSON.stringify(body) : undefined
+        });
+
+        const data = await response.json();
+        responseBox.textContent = JSON.stringify(data, null, 2);
+        return data;
+    }
+
+    function saveTokens(data) {
+        if (!data || !data.accessToken || !data.refreshToken) {
+            return;
+        }
+
+        accessTokenInput.value = data.accessToken;
+        refreshTokenInput.value = data.refreshToken;
+        localStorage.setItem('accessToken', data.accessToken);
+        localStorage.setItem('refreshToken', data.refreshToken);
+    }
+
+    function clearTokens() {
+        accessTokenInput.value = '';
+        refreshTokenInput.value = '';
+        localStorage.removeItem('accessToken');
+        localStorage.removeItem('refreshToken');
+    }
+</script>
+</body>
+</html>
