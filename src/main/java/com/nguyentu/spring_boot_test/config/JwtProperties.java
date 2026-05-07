@@ -1,11 +1,14 @@
 package com.nguyentu.spring_boot_test.config;
 
+import lombok.Getter;
+import lombok.Setter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
+@Getter
+@Setter
 @ConfigurationProperties(prefix = "app.jwt")
-public record JwtProperties(
-        String secret,
-        long accessTokenExpiration,
-        long refreshTokenExpiration
-) {
+public class JwtProperties {
+    private String secret;
+    private long accessTokenExpiration;
+    private long refreshTokenExpiration;
 }

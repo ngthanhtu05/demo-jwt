@@ -33,14 +33,14 @@ public class AuthService {
 
     @Transactional
     public AuthResponse register(RegisterRequest request) {
-        if (userRepository.existsByEmail(request.email())) {
+        if (userRepository.existsByEmail(request.getEmail())) {
             throw new BadRequestException("Email already exists");
         }
 
         User user = User.builder()
-                .email(request.email())
-                .password(passwordEncoder.encode(request.password()))
-                .fullName(request.fullName())
+                .email(request.getEmail())
+                .password(passwordEncoder.encode(request.getPassword()))
+                .fullName(request.getFullName())
                 .roles(Set.of(Role.USER))
                 .enabled(true)
                 .build();
@@ -52,10 +52,10 @@ public class AuthService {
     @Transactional
     public AuthResponse login(LoginRequest request) {
         authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(request.email(), request.password())
+                new UsernamePasswordAuthenticationToken(request.getEmail(), request.getPassword())
         );
 
-        User user = userRepository.findByEmail(request.email())
+        User user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new BadRequestException("User not found"));
 
         return buildAuthResponse(user);
@@ -63,7 +63,7 @@ public class AuthService {
 
     @Transactional
     public AuthResponse refresh(RefreshTokenRequest request) {
-        RefreshToken refreshToken = refreshTokenService.verify(request.refreshToken());
+        RefreshToken refreshToken = refreshTokenService.verify(request.getRefreshToken());
         RefreshToken newRefreshToken = refreshTokenService.rotate(refreshToken);
         User user = newRefreshToken.getUser();
 
@@ -71,14 +71,14 @@ public class AuthService {
                 jwtService.generateAccessToken(user),
                 newRefreshToken.getToken(),
                 "Bearer",
-                jwtProperties.accessTokenExpiration() / 1000,
+                jwtProperties.getAccessTokenExpiration() / 1000,
                 toUserResponse(user)
         );
     }
 
     @Transactional
     public void logout(RefreshTokenRequest request) {
-        refreshTokenService.revoke(request.refreshToken());
+        refreshTokenService.revoke(request.getRefreshToken());
     }
 
     private AuthResponse buildAuthResponse(User user) {
@@ -88,7 +88,7 @@ public class AuthService {
                 jwtService.generateAccessToken(user),
                 refreshToken.getToken(),
                 "Bearer",
-                jwtProperties.accessTokenExpiration() / 1000,
+                jwtProperties.getAccessTokenExpiration() / 1000,
                 toUserResponse(user)
         );
     }

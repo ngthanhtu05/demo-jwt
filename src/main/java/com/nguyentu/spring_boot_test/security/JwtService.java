@@ -29,7 +29,7 @@ public class JwtService {
         Map<String, Object> claims = new HashMap<>();
         claims.put("roles", user.getRoles().stream().map(Enum::name).toList());
         claims.put("fullName", user.getFullName());
-        return buildToken(claims, user.getEmail(), jwtProperties.accessTokenExpiration());
+        return buildToken(claims, user.getEmail(), jwtProperties.getAccessTokenExpiration());
     }
 
     public String extractUsername(String token) {
@@ -75,6 +75,6 @@ public class JwtService {
     }
 
     private String encodeSecret() {
-        return Base64.getEncoder().encodeToString(jwtProperties.secret().getBytes(StandardCharsets.UTF_8));
+        return Base64.getEncoder().encodeToString(jwtProperties.getSecret().getBytes(StandardCharsets.UTF_8));
     }
 }

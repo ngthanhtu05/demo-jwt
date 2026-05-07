@@ -25,7 +25,7 @@ public class RefreshTokenService {
         RefreshToken refreshToken = RefreshToken.builder()
                 .token(UUID.randomUUID().toString())
                 .user(user)
-                .expiryAt(Instant.now().plusMillis(jwtProperties.refreshTokenExpiration()))
+                .expiryAt(Instant.now().plusMillis(jwtProperties.getRefreshTokenExpiration()))
                 .revoked(false)
                 .build();
 
