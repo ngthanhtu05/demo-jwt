@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(rm -rf \"d:/Projects/demo/demo-jwt/src/main/java/com/nguyentu\")"
+    ],
+    "additionalDirectories": [
+      "d:\\Projects\\demo\\demo-jwt\\src\\main\\java\\com\\nguyentu"
+    ]
+  }
+}

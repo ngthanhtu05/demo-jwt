@@ -57,11 +57,6 @@ public class RefreshTokenService {
         refreshTokenRepository.save(refreshToken);
     }
 
-    @Transactional
-    public void deleteRefreshTokensByUser(AppUser user) {
-        refreshTokenRepository.deleteByUser(user);
-    }
-
     public long getRefreshTokenExpirationMs() {
         return refreshTokenExpirationMs;
     }

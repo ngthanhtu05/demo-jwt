@@ -19,11 +19,6 @@ public class UserService {
         AppUser user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new ApiException("Không tìm thấy user hiện tại"));
 
-        return UserResponse.builder()
-                .id(user.getId())
-                .fullName(user.getFullName())
-                .email(user.getEmail())
-                .role(user.getRole())
-                .build();
+        return UserResponse.from(user);
     }
 }

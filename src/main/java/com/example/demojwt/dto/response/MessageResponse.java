@@ -1,11 +1,4 @@
 package com.example.demojwt.dto.response;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
-
-@Data
-@AllArgsConstructor
-public class MessageResponse {
-
-    private String message;
+public record MessageResponse(String message) {
 }

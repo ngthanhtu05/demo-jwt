@@ -2,7 +2,6 @@ package com.example.demojwt.exception;
 
 import com.example.demojwt.dto.response.ErrorResponse;
 import jakarta.servlet.http.HttpServletRequest;
-import java.time.LocalDateTime;
 import java.util.stream.Collectors;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -45,7 +44,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ErrorResponse> handleUnreadableJson(HttpMessageNotReadableException exception, HttpServletRequest request) {
-        return buildErrorResponse(HttpStatus.BAD_REQUEST, "JSON không hợp lệ. Role chỉ nhận USER hoặc ADMIN", request);
+        return buildErrorResponse(HttpStatus.BAD_REQUEST, "Request body không hợp lệ", request);
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)
@@ -59,14 +58,7 @@ public class GlobalExceptionHandler {
     }
 
     private ResponseEntity<ErrorResponse> buildErrorResponse(HttpStatus status, String message, HttpServletRequest request) {
-        ErrorResponse errorResponse = ErrorResponse.builder()
-                .timestamp(LocalDateTime.now())
-                .status(status.value())
-                .error(status.getReasonPhrase())
-                .message(message)
-                .path(request.getRequestURI())
-                .build();
-
-        return ResponseEntity.status(status).body(errorResponse);
+        return ResponseEntity.status(status)
+                .body(ErrorResponse.of(status, message, request.getRequestURI()));
     }
 }

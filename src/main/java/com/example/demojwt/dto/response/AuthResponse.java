@@ -1,22 +1,19 @@
 package com.example.demojwt.dto.response;
 
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+public record AuthResponse(
+        String accessToken,
+        String refreshToken,
+        String tokenType,
+        long accessTokenExpiresInMs,
+        long refreshTokenExpiresInMs
+) {
 
-@Data
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
-public class AuthResponse {
-
-    private String accessToken;
-    private String refreshToken;
-
-    @Builder.Default
-    private String tokenType = "Bearer";
-
-    private long accessTokenExpiresInMs;
-    private long refreshTokenExpiresInMs;
+    public AuthResponse(
+            String accessToken,
+            String refreshToken,
+            long accessTokenExpiresInMs,
+            long refreshTokenExpiresInMs
+    ) {
+        this(accessToken, refreshToken, "Bearer", accessTokenExpiresInMs, refreshTokenExpiresInMs);
+    }
 }

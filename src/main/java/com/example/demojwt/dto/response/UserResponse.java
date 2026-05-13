@@ -1,19 +1,16 @@
 package com.example.demojwt.dto.response;
 
+import com.example.demojwt.entity.AppUser;
 import com.example.demojwt.entity.Role;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
 
-@Data
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
-public class UserResponse {
+public record UserResponse(
+        Long id,
+        String fullName,
+        String email,
+        Role role
+) {
 
-    private Long id;
-    private String fullName;
-    private String email;
-    private Role role;
+    public static UserResponse from(AppUser user) {
+        return new UserResponse(user.getId(), user.getFullName(), user.getEmail(), user.getRole());
+    }
 }

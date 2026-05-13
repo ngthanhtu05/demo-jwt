@@ -1,8 +1,6 @@
 package com.example.demojwt.service;
 
 import com.example.demojwt.dto.request.LoginRequest;
-import com.example.demojwt.dto.request.LogoutRequest;
-import com.example.demojwt.dto.request.RefreshTokenRequest;
 import com.example.demojwt.dto.request.RegisterRequest;
 import com.example.demojwt.dto.response.AuthResponse;
 import com.example.demojwt.dto.response.MessageResponse;
@@ -12,6 +10,7 @@ import com.example.demojwt.entity.Role;
 import com.example.demojwt.exception.ApiException;
 import com.example.demojwt.repository.UserRepository;
 import com.example.demojwt.security.JwtService;
+import java.util.Locale;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -31,32 +30,30 @@ public class AuthService {
 
     @Transactional
     public MessageResponse register(RegisterRequest request) {
-        String email = normalizeEmail(request.getEmail());
+        String email = normalizeEmail(request.email());
 
         if (userRepository.existsByEmail(email)) {
             throw new ApiException("Email đã được sử dụng");
         }
 
-        Role role = request.getRole() == null ? Role.USER : request.getRole();
-
         AppUser user = AppUser.builder()
-                .fullName(request.getFullName().trim())
+                .fullName(request.fullName().trim())
                 .email(email)
-                .password(passwordEncoder.encode(request.getPassword()))
-                .role(role)
+                .password(passwordEncoder.encode(request.password()))
+                .role(Role.USER)
                 .build();
 
         userRepository.save(user);
-        return new MessageResponse("Đăng ký tài khoản " + role.name() + " thành công");
+        return new MessageResponse("Đăng ký tài khoản thành công");
     }
 
     @Transactional
     public AuthResponse login(LoginRequest request) {
-        String email = normalizeEmail(request.getEmail());
+        String email = normalizeEmail(request.email());
 
         // AuthenticationManager sẽ gọi UserDetailsService và so sánh BCrypt password.
         authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(email, request.getPassword())
+                new UsernamePasswordAuthenticationToken(email, request.password())
         );
 
         AppUser user = userRepository.findByEmail(email)
@@ -69,8 +66,8 @@ public class AuthService {
     }
 
     @Transactional
-    public AuthResponse refreshToken(RefreshTokenRequest request) {
-        RefreshToken refreshToken = refreshTokenService.verifyRefreshToken(request.getRefreshToken());
+    public AuthResponse refreshToken(String token) {
+        RefreshToken refreshToken = refreshTokenService.verifyRefreshToken(token);
         AppUser user = refreshToken.getUser();
 
         // Demo này giữ nguyên refresh token và chỉ cấp access token mới.
@@ -79,21 +76,21 @@ public class AuthService {
     }
 
     @Transactional
-    public MessageResponse logout(LogoutRequest request) {
-        refreshTokenService.revokeRefreshToken(request.getRefreshToken());
+    public MessageResponse logout(String token) {
+        refreshTokenService.revokeRefreshToken(token);
         return new MessageResponse("Logout thành công. Refresh token đã bị thu hồi");
     }
 
     private AuthResponse buildAuthResponse(String accessToken, String refreshToken) {
-        return AuthResponse.builder()
-                .accessToken(accessToken)
-                .refreshToken(refreshToken)
-                .accessTokenExpiresInMs(jwtService.getAccessTokenExpirationMs())
-                .refreshTokenExpiresInMs(refreshTokenService.getRefreshTokenExpirationMs())
-                .build();
+        return new AuthResponse(
+                accessToken,
+                refreshToken,
+                jwtService.getAccessTokenExpirationMs(),
+                refreshTokenService.getRefreshTokenExpirationMs()
+        );
     }
 
     private String normalizeEmail(String email) {
-        return email.trim().toLowerCase();
+        return email.trim().toLowerCase(Locale.ROOT);
     }
 }

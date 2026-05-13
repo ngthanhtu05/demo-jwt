@@ -6,7 +6,6 @@ import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
-import java.util.HashMap;
 import java.util.Map;
 import javax.crypto.SecretKey;
 import org.springframework.beans.factory.annotation.Value;
@@ -23,9 +22,10 @@ public class JwtService {
     private long accessTokenExpirationMs;
 
     public String generateAccessToken(AppUser user) {
-        Map<String, Object> claims = new HashMap<>();
-        claims.put("userId", user.getId());
-        claims.put("role", user.getRole().name());
+        Map<String, Object> claims = Map.of(
+                "userId", user.getId(),
+                "role", user.getRole().name()
+        );
 
         Date now = new Date();
         Date expiryDate = new Date(now.getTime() + accessTokenExpirationMs);
