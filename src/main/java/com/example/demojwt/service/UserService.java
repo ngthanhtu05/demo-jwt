@@ -1,7 +1,7 @@
 package com.example.demojwt.service;
 
 import com.example.demojwt.dto.response.UserResponse;
-import com.example.demojwt.entity.AppUser;
+import com.example.demojwt.entity.User;
 import com.example.demojwt.exception.ApiException;
 import com.example.demojwt.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -16,7 +16,7 @@ public class UserService {
 
     @Transactional(readOnly = true)
     public UserResponse getCurrentUser(String email) {
-        AppUser user = userRepository.findByEmail(email)
+        User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new ApiException("Không tìm thấy user hiện tại"));
 
         return UserResponse.from(user);

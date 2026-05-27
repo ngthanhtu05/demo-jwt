@@ -35,11 +35,11 @@ public class AuthController {
 
     @PostMapping("/refresh-token")
     public AuthResponse refreshToken(@Valid @RequestBody RefreshTokenRequest request) {
-        return authService.refreshToken(request.refreshToken());
+        return authService.refreshToken(request.getRefreshToken());
     }
 
     @PostMapping("/logout")
     public MessageResponse logout(@Valid @RequestBody RefreshTokenRequest request) {
-        return authService.logout(request.refreshToken());
+        return authService.logout(request.getRefreshToken());
     }
 }

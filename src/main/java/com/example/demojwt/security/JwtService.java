@@ -1,6 +1,6 @@
 package com.example.demojwt.security;
 
-import com.example.demojwt.entity.AppUser;
+import com.example.demojwt.entity.User;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
@@ -21,7 +21,7 @@ public class JwtService {
     @Value("${app.jwt.access-token-expiration-ms}")
     private long accessTokenExpirationMs;
 
-    public String generateAccessToken(AppUser user) {
+    public String generateAccessToken(User user) {
         Map<String, Object> claims = Map.of(
                 "userId", user.getId(),
                 "role", user.getRole().name()

@@ -1,30 +1,52 @@
 # Demo JWT Spring Boot
 
-Demo REST API JWT đơn giản với Spring Boot 3, Spring Security 6, Spring Data JPA và H2.
+Demo REST API JWT voi Spring Boot 3, Spring Security 6, Spring Data JPA va MySQL.
 
-## Chạy dự án
+## Database
 
-```bash
-./mvnw spring-boot:run
+Ung dung chay voi MySQL local:
+
+```properties
+spring.datasource.url=jdbc:mysql://localhost:3306/jwt?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=UTC
+spring.datasource.username=root
+spring.datasource.password=123456
+spring.jpa.hibernate.ddl-auto=update
 ```
 
-Trên Windows:
+Can dam bao MySQL dang chay va user `root` dung password `123456`.
+Database `jwt` se duoc tao tu dong neu MySQL user co quyen tao database.
+
+## Chay du an
+
+Tren Windows:
 
 ```powershell
 .\mvnw.cmd spring-boot:run
 ```
 
-API chạy tại `http://localhost:8080`.
+Mac/Linux:
 
-H2 Console: `http://localhost:8080/h2-console`
+```bash
+./mvnw spring-boot:run
+```
 
-- JDBC URL: `jdbc:h2:mem:demo_jwt_db`
-- Username: `sa`
-- Password: để trống
+API chay tai:
 
-## API chính
+```text
+http://localhost:8080
+```
 
-### Đăng ký
+## Test
+
+Test tu dong dung H2 in-memory rieng trong `src/test/resources/application.properties`, nen `mvn test` khong can MySQL local.
+
+```powershell
+.\mvnw.cmd test
+```
+
+## API chinh
+
+### Dang ky
 
 ```http
 POST http://localhost:8080/api/auth/register
@@ -37,7 +59,7 @@ Content-Type: application/json
 }
 ```
 
-### Đăng nhập
+### Dang nhap
 
 ```http
 POST http://localhost:8080/api/auth/login
@@ -49,16 +71,16 @@ Content-Type: application/json
 }
 ```
 
-Response có `accessToken`, `refreshToken`, `tokenType`, `accessTokenExpiresInMs`, `refreshTokenExpiresInMs`.
+Response co `accessToken`, `refreshToken`, `tokenType`, `accessTokenExpiresInMs`, `refreshTokenExpiresInMs`.
 
-### Lấy user hiện tại
+### Lay user hien tai
 
 ```http
 GET http://localhost:8080/api/users/me
 Authorization: Bearer <accessToken>
 ```
 
-### Làm mới access token
+### Lam moi access token
 
 ```http
 POST http://localhost:8080/api/auth/refresh-token
@@ -80,7 +102,7 @@ Content-Type: application/json
 }
 ```
 
-## Cấu hình JWT
+## Cau hinh JWT
 
 Trong `src/main/resources/application.properties`:
 
@@ -90,16 +112,16 @@ app.jwt.access-token-expiration-ms=900000
 app.jwt.refresh-token-expiration-ms=604800000
 ```
 
-## Cấu trúc code
+## Cau truc code
 
 ```text
 src/main/java/com/example/demojwt
-├── config
-├── controller
-├── dto
-├── entity
-├── exception
-├── repository
-├── security
-└── service
+|-- config
+|-- controller
+|-- dto
+|-- entity
+|-- exception
+|-- repository
+|-- security
+`-- service
 ```

@@ -4,9 +4,9 @@ import com.example.demojwt.dto.request.LoginRequest;
 import com.example.demojwt.dto.request.RegisterRequest;
 import com.example.demojwt.dto.response.AuthResponse;
 import com.example.demojwt.dto.response.MessageResponse;
-import com.example.demojwt.entity.AppUser;
 import com.example.demojwt.entity.RefreshToken;
 import com.example.demojwt.entity.Role;
+import com.example.demojwt.entity.User;
 import com.example.demojwt.exception.ApiException;
 import com.example.demojwt.repository.UserRepository;
 import com.example.demojwt.security.JwtService;
@@ -30,16 +30,16 @@ public class AuthService {
 
     @Transactional
     public MessageResponse register(RegisterRequest request) {
-        String email = normalizeEmail(request.email());
+        String email = normalizeEmail(request.getEmail());
 
         if (userRepository.existsByEmail(email)) {
             throw new ApiException("Email đã được sử dụng");
         }
 
-        AppUser user = AppUser.builder()
-                .fullName(request.fullName().trim())
+        User user = User.builder()
+                .fullName(request.getFullName().trim())
                 .email(email)
-                .password(passwordEncoder.encode(request.password()))
+                .password(passwordEncoder.encode(request.getPassword()))
                 .role(Role.USER)
                 .build();
 
@@ -49,14 +49,14 @@ public class AuthService {
 
     @Transactional
     public AuthResponse login(LoginRequest request) {
-        String email = normalizeEmail(request.email());
+        String email = normalizeEmail(request.getEmail());
 
         // AuthenticationManager sẽ gọi UserDetailsService và so sánh BCrypt password.
         authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(email, request.password())
+                new UsernamePasswordAuthenticationToken(email, request.getPassword())
         );
 
-        AppUser user = userRepository.findByEmail(email)
+        User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new ApiException("Không tìm thấy user"));
 
         String accessToken = jwtService.generateAccessToken(user);
@@ -68,7 +68,7 @@ public class AuthService {
     @Transactional
     public AuthResponse refreshToken(String token) {
         RefreshToken refreshToken = refreshTokenService.verifyRefreshToken(token);
-        AppUser user = refreshToken.getUser();
+        User user = refreshToken.getUser();
 
         // Demo này giữ nguyên refresh token và chỉ cấp access token mới.
         String newAccessToken = jwtService.generateAccessToken(user);

@@ -1,7 +1,7 @@
 package com.example.demojwt.service;
 
-import com.example.demojwt.entity.AppUser;
 import com.example.demojwt.entity.RefreshToken;
+import com.example.demojwt.entity.User;
 import com.example.demojwt.exception.ApiException;
 import com.example.demojwt.repository.RefreshTokenRepository;
 import java.time.Instant;
@@ -21,7 +21,7 @@ public class RefreshTokenService {
     private long refreshTokenExpirationMs;
 
     @Transactional
-    public RefreshToken createRefreshToken(AppUser user) {
+    public RefreshToken createRefreshToken(User user) {
         RefreshToken refreshToken = RefreshToken.builder()
                 .user(user)
                 .token(UUID.randomUUID() + "." + UUID.randomUUID())
