@@ -23,6 +23,7 @@ Truoc khi chay app, dam bao MySQL local dang chay voi thong tin:
 | Password | `123456` |
 
 Database `jwt` se duoc tao tu dong neu user `root` co quyen tao database.
+Cac gia tri nay nam trong file `.env`. Neu doi password MySQL, sua `DB_PASSWORD` trong `.env`.
 
 Mo terminal tai thu muc project:
 

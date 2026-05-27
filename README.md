@@ -6,15 +6,18 @@ Demo REST API JWT voi Spring Boot 3, Spring Security 6, Spring Data JPA va MySQL
 
 Ung dung chay voi MySQL local:
 
-```properties
-spring.datasource.url=jdbc:mysql://localhost:3306/jwt?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=UTC
-spring.datasource.username=root
-spring.datasource.password=123456
-spring.jpa.hibernate.ddl-auto=update
+```env
+DB_URL=jdbc:mysql://localhost:3306/jwt?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=UTC
+DB_USERNAME=root
+DB_PASSWORD=123456
+JPA_DDL_AUTO=update
 ```
 
 Can dam bao MySQL dang chay va user `root` dung password `123456`.
 Database `jwt` se duoc tao tu dong neu MySQL user co quyen tao database.
+
+File `.env` chua cau hinh local va da duoc ignore bang `.gitignore`.
+Khi can tao cau hinh moi, copy tu `.env.example` roi sua gia tri phu hop.
 
 ## Chay du an
 
@@ -104,12 +107,12 @@ Content-Type: application/json
 
 ## Cau hinh JWT
 
-Trong `src/main/resources/application.properties`:
+Trong `.env`:
 
-```properties
-app.jwt.secret=demo-jwt-secret-key-for-learning-only-change-in-production-2026
-app.jwt.access-token-expiration-ms=900000
-app.jwt.refresh-token-expiration-ms=604800000
+```env
+JWT_SECRET=demo-jwt-secret-key-for-learning-only-change-in-production-2026
+JWT_ACCESS_TOKEN_EXPIRATION_MS=900000
+JWT_REFRESH_TOKEN_EXPIRATION_MS=604800000
 ```
 
 ## Cau truc code
